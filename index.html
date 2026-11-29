@@ -1,32 +1,131 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClipGenius AI</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101322">
+<title>ClipGenius — Video Clip Maker</title>
 <style>
-:root{color-scheme:dark;--bg:#10121a;--card:#191d29;--line:#303749;--muted:#a4aec0;--accent:#7957ff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#111326,#10121a 55%);color:#f5f6fa;font:16px system-ui,sans-serif}
-main{max-width:760px;margin:32px auto;padding:18px}.brand{font-size:27px;font-weight:850;letter-spacing:-1px}.sub{color:var(--muted);margin:4px 0 22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:20px;margin:14px 0}
-h2{font-size:17px;margin:0 0 16px}.upload{display:block;border:2px dashed #515b72;border-radius:13px;padding:28px;text-align:center;cursor:pointer;background:#141824}
-input[type=file]{display:none}label{display:block;font-size:14px;color:#dce0eb}select,input[type=number]{width:100%;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#111521;color:white}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.checks{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}.checks label{display:flex;align-items:center;gap:8px}
-button{border:0;border-radius:12px;background:var(--accent);color:white;padding:14px 18px;font-weight:750;font-size:16px;width:100%;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}.muted{color:var(--muted);font-size:13px}#status{margin-top:14px;white-space:pre-wrap}.preview{width:100%;max-height:260px;background:#08090c;border-radius:12px;margin-top:12px}a.download{display:block;text-align:center;background:#1b9d70;color:white;text-decoration:none;padding:14px;border-radius:12px;font-weight:750;margin-top:12px}
-@media(max-width:520px){main{margin:12px auto;padding:12px}.grid{grid-template-columns:1fr}.card{padding:16px}}
-</style></head><body><main>
-<div class="brand">✂️ ClipGenius AI</div><div class="sub">Turn one long video into ready-to-post short clips.</div>
-<section class="card"><h2>1. Upload your video</h2><label class="upload" for="video">🎬<br><b id="filename">Tap to choose a video</b><br><span class="muted">MP4, MOV, MKV, WebM</span></label><input id="video" type="file" accept="video/*"><video id="preview" class="preview" controls hidden></video><div id="meta" class="muted"></div></section>
-<section class="card"><h2>2. Choose your clips</h2><div class="grid"><label>Clip length<select id="length"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option></select></label><label>Number of clips<input id="count" type="number" min="1" max="30" value="5"></label></div><label style="margin-top:15px">Video format<select id="aspect"><option value="9:16">9:16 — Shorts / TikTok / Reels</option><option value="1:1">1:1 — Square</option><option value="16:9">16:9 — Landscape</option></select></label></section>
-<section class="card"><h2>3. Captions & emojis</h2><div class="checks"><label><input id="captions" type="checkbox" checked> Auto captions</label><label><input id="emojis" type="checkbox" checked> Add relevant emojis</label></div><p class="muted">Captions are generated from the spoken audio using Whisper AI. Emojis are added based on caption keywords.</p></section>
-<section class="card"><h2>4. Create your clips</h2><p class="muted">AI ranks candidate moments using transcript content, then cuts and formats the selected sections.</p><button id="go">✨ Generate my clips</button><div id="status" role="status"></div><div id="download"></div></section>
-<p class="muted" style="text-align:center">Your videos are processed by this app's server. Set up locally or deploy privately.</p>
-</main><script>
-const $=id=>document.getElementById(id);let selected=null;
-$('video').onchange=()=>{selected=$('video').files[0];if(!selected)return;$('filename').textContent=selected.name;$('preview').src=URL.createObjectURL(selected);$('preview').hidden=false;$('meta').textContent=(selected.size/1048576).toFixed(1)+' MB'};
-$('go').onclick=async()=>{if(!selected){$('status').textContent='Please choose a video first.';return}
-const count=Number($('count').value);if(!Number.isInteger(count)||count<1||count>30){$('status').textContent='Choose between 1 and 30 clips.';return}
-const data=new FormData();data.append('video',selected);data.append('clip_count',count);data.append('clip_duration',$('length').value);data.append('aspect',$('aspect').value);data.append('captions',$('captions').checked);data.append('emojis',$('emojis').checked);
-$('go').disabled=true;$('go').textContent='⏳ Processing video…';$('download').innerHTML='';$('status').textContent='Uploading and analyzing audio. This can take a while for long videos.';
-try{const res=await fetch('/api/process',{method:'POST',body:data});const result=await res.json();if(!res.ok)throw Error(result.detail||'Processing failed');$('status').textContent=`✓ ${result.message} ${result.clips} clips created from a ${result.duration}s video.`;const a=document.createElement('a');a.className='download';a.href=result.download_url;a.textContent='⬇ Download all clips (ZIP)';$('download').append(a)}
-catch(e){$('status').textContent='Error: '+e.message}
-finally{$('go').disabled=false;$('go').textContent='✨ Generate my clips'}};
-</script></body></html>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151c30;--line:#28334d;--muted:#9aa8c2;--text:#f5f7ff;--accent:#8b5cf6;--accent2:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#20234a 0,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:850px;margin:auto;padding:24px 16px 50px}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 28px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:23px;font-weight:800}.brand h1{font-size:22px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.hero h2{font-size:clamp(27px,6vw,40px);line-height:1.1;margin:0 0 10px}.hero p{color:var(--muted);margin:0 0 22px;line-height:1.55}
+.panel{background:rgba(21,28,48,.94);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0002}
+.panel h3{margin:0 0 14px;font-size:16px}.upload{border:1.5px dashed #596584;border-radius:14px;padding:25px 14px;text-align:center;background:#0e1527}.upload strong{display:block;margin:7px 0}.upload small{color:var(--muted)}
+input[type=file]{display:none}.pick{display:inline-block;background:#292044;color:white;padding:11px 16px;border-radius:11px;font-weight:650;margin-top:12px;cursor:pointer}
+video{width:100%;max-height:300px;border-radius:12px;background:#05070d;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:#c4cee0;font-size:13px;margin:0 0 7px}.field input,.field textarea{width:100%;background:#0d1425;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}.field textarea{min-height:80px;resize:vertical}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+button{border:0;border-radius:12px;padding:13px 17px;background:linear-gradient(100deg,var(--accent),#6d5dfc);color:white;font:700 15px system-ui;cursor:pointer;width:100%;margin-top:14px}button:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:13px;color:#cbd5e1;line-height:1.5;margin-top:12px;white-space:pre-wrap}.progress{height:8px;border-radius:20px;background:#0b1020;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+.note{border-left:3px solid var(--accent2);padding:10px 12px;background:#0e1b2b;border-radius:8px;color:#c8d6ea;font-size:12px;line-height:1.55}
+.results a{display:block;color:#a5e8ff;padding:8px 0;overflow-wrap:anywhere}.footer{text-align:center;color:#71809d;font-size:12px;margin-top:25px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.panel{padding:15px}.wrap{padding:18px 13px 40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand"><div class="logo">C</div><div><h1>ClipGenius</h1><p>Turn long videos into short clips</p></div></header>
+  <section class="hero"><h2>Your video.<br><span style="background:linear-gradient(90deg,#b69cff,#5ee7f5);background-clip:text;color:transparent">More shareable moments.</span></h2><p>Upload a video, choose how many clips you want and how long each clip should be. Processing happens in your browser.</p></section>
+
+  <section class="panel">
+    <h3>1. Choose your video</h3>
+    <div class="upload"><div style="font-size:30px">🎬</div><strong id="fileLabel">Select a video from your phone</strong><small>MP4, MOV and other browser-supported video formats</small><br><label class="pick" for="videoFile">Choose video</label><input id="videoFile" type="file" accept="video/*"></div>
+    <video id="preview" controls playsinline hidden></video>
+    <div class="hint" id="videoInfo">Your video stays on your device while it is being processed.</div>
+  </section>
+
+  <section class="panel">
+    <h3>2. Choose your clip settings</h3>
+    <div class="grid">
+      <div class="field"><label for="clipCount">Number of clips</label><input id="clipCount" type="number" min="1" max="20" value="3"></div>
+      <div class="field"><label for="clipLength">Length of each clip (seconds)</label><input id="clipLength" type="number" min="5" max="180" value="30"></div>
+    </div>
+    <p class="hint">Clips are taken one after another from the beginning of your video. Make sure the total requested time fits your video.</p>
+  </section>
+
+  <section class="panel">
+    <h3>3. Add a caption with emojis</h3>
+    <div class="field"><label for="caption">Caption text</label><textarea id="caption" placeholder="Wait for the ending... 😱🔥 #shorts"></textarea></div>
+    <p class="hint">ClipGenius can create a caption subtitle file (.SRT) for each clip using this text. Automatic speech-to-text captions and permanently burned-in animated captions need a separate transcription/rendering service and are not included in this first version.</p>
+  </section>
+
+  <section class="panel">
+    <h3>4. Create your clips</h3>
+    <div class="note">Video processing uses FFmpeg in your browser. Large videos may take a while or exceed your phone's available memory. Keep this page open while it works.</div>
+    <button id="makeBtn" disabled>✨ Create my clips</button>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="status" id="status">Choose a video to get started.</div>
+    <div class="results" id="results"></div>
+  </section>
+  <div class="footer">ClipGenius · Made for creators</div>
+</div>
+
+<script type="module">
+const fileInput=document.getElementById('videoFile'), preview=document.getElementById('preview');
+const makeBtn=document.getElementById('makeBtn'), statusEl=document.getElementById('status'), bar=document.getElementById('bar');
+let selectedFile=null, ffmpeg=null, loadingPromise=null;
+const setStatus=(s)=>statusEl.textContent=s;
+fileInput.addEventListener('change',()=>{
+  selectedFile=fileInput.files?.[0]||null;
+  if(!selectedFile)return;
+  document.getElementById('fileLabel').textContent=selectedFile.name;
+  const url=URL.createObjectURL(selectedFile);preview.src=url;preview.hidden=false;
+  preview.onloadedmetadata=()=>{document.getElementById('videoInfo').textContent=`Duration: ${Math.floor(preview.duration)} seconds · File size: ${(selectedFile.size/1024/1024).toFixed(1)} MB`;};
+  makeBtn.disabled=false;setStatus('Video ready. Choose your settings, then create your clips.');
+});
+async function getFFmpeg(){
+  if(ffmpeg)return ffmpeg;
+  if(loadingPromise)return loadingPromise;
+  loadingPromise=(async()=>{
+    setStatus('Loading the video engine. The first load may take a little while...');
+    const {FFmpeg}=await import('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+    const {toBlobURL}=await import('https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js');
+    const engine=new FFmpeg();
+    engine.on('progress',({progress})=>{bar.style.width=`${Math.max(0,Math.min(100,progress*100))}%`;});
+    const base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+    await engine.load({coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,'text/javascript'),wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,'application/wasm')});
+    ffmpeg=engine;return engine;
+  })();
+  try{return await loadingPromise;}catch(e){loadingPromise=null;throw e;}
+}
+function srtEscape(s){return s.replace(/</g,'').replace(/>/g,'');}
+function saveBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+function timeSrt(seconds){const ms=Math.floor((seconds%1)*1000), whole=Math.floor(seconds), h=Math.floor(whole/3600),m=Math.floor((whole%3600)/60),s=whole%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(ms).padStart(3,'0')}`;}
+makeBtn.addEventListener('click',async()=>{
+  if(!selectedFile)return;
+  const count=Math.max(1,Math.min(20,Number(document.getElementById('clipCount').value)||1));
+  const length=Math.max(5,Math.min(180,Number(document.getElementById('clipLength').value)||30));
+  const duration=preview.duration;
+  if(!Number.isFinite(duration)){setStatus('The video duration could not be read. Try another video format.');return;}
+  if(count*length>duration+0.01){setStatus(`Your video is ${Math.floor(duration)} seconds long, but ${count} × ${length} seconds needs ${count*length} seconds. Reduce the clip count or length.`);return;}
+  makeBtn.disabled=true;document.getElementById('results').innerHTML='';bar.style.width='0%';
+  let engine;
+  try{
+    engine=await getFFmpeg();
+    const ext=(selectedFile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
+    const inputName=`input.${ext}`;await engine.writeFile(inputName,new Uint8Array(await selectedFile.arrayBuffer()));
+    const caption=srtEscape(document.getElementById('caption').value.trim());
+    const links=document.getElementById('results');
+    for(let i=0;i<count;i++){
+      const start=i*length, out=`clip-${i+1}.mp4`;
+      setStatus(`Creating clip ${i+1} of ${count}...`);
+      const code=await engine.exec(['-ss',String(start),'-i',inputName,'-t',String(length),'-c:v','libx264','-preset','ultrafast','-crf','26','-c:a','aac','-movflags','+faststart',out]);
+      if(code!==0)throw new Error(`FFmpeg could not create clip ${i+1}.`);
+      const data=await engine.readFile(out);
+      saveBlob(new Blob([data.buffer],{type:'video/mp4'}),out);
+      await engine.deleteFile(out);
+      if(caption){
+        const srt=`1\n${timeSrt(0)} --> ${timeSrt(length)}\n${caption}\n`;
+        saveBlob(new Blob([srt],{type:'text/plain;charset=utf-8'}),`clip-${i+1}.srt`);
+      }
+      const link=document.createElement('a');link.href='#';link.textContent=`✓ Clip ${i+1} created and downloaded${caption?' · subtitle file downloaded':''}`;link.onclick=e=>e.preventDefault();links.appendChild(link);
+      bar.style.width=`${((i+1)/count)*100}%`;
+    }
+    await engine.deleteFile(inputName);
+    setStatus(`Finished! ${count} clip(s) have been downloaded. Check your phone's Downloads folder.`);
+  }catch(err){console.error(err);setStatus(`Something went wrong: ${err.message||err}. Try a shorter or smaller video, and keep this page open.`);}
+  finally{makeBtn.disabled=false;}
+});
+</script>
+</body>
+</html>
