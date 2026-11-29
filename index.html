@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClipGenius AI</title>
+<style>
+:root{color-scheme:dark;--bg:#10121a;--card:#191d29;--line:#303749;--muted:#a4aec0;--accent:#7957ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#111326,#10121a 55%);color:#f5f6fa;font:16px system-ui,sans-serif}
+main{max-width:760px;margin:32px auto;padding:18px}.brand{font-size:27px;font-weight:850;letter-spacing:-1px}.sub{color:var(--muted);margin:4px 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:20px;margin:14px 0}
+h2{font-size:17px;margin:0 0 16px}.upload{display:block;border:2px dashed #515b72;border-radius:13px;padding:28px;text-align:center;cursor:pointer;background:#141824}
+input[type=file]{display:none}label{display:block;font-size:14px;color:#dce0eb}select,input[type=number]{width:100%;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#111521;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.checks{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}.checks label{display:flex;align-items:center;gap:8px}
+button{border:0;border-radius:12px;background:var(--accent);color:white;padding:14px 18px;font-weight:750;font-size:16px;width:100%;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.muted{color:var(--muted);font-size:13px}#status{margin-top:14px;white-space:pre-wrap}.preview{width:100%;max-height:260px;background:#08090c;border-radius:12px;margin-top:12px}a.download{display:block;text-align:center;background:#1b9d70;color:white;text-decoration:none;padding:14px;border-radius:12px;font-weight:750;margin-top:12px}
+@media(max-width:520px){main{margin:12px auto;padding:12px}.grid{grid-template-columns:1fr}.card{padding:16px}}
+</style></head><body><main>
+<div class="brand">✂️ ClipGenius AI</div><div class="sub">Turn one long video into ready-to-post short clips.</div>
+<section class="card"><h2>1. Upload your video</h2><label class="upload" for="video">🎬<br><b id="filename">Tap to choose a video</b><br><span class="muted">MP4, MOV, MKV, WebM</span></label><input id="video" type="file" accept="video/*"><video id="preview" class="preview" controls hidden></video><div id="meta" class="muted"></div></section>
+<section class="card"><h2>2. Choose your clips</h2><div class="grid"><label>Clip length<select id="length"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option></select></label><label>Number of clips<input id="count" type="number" min="1" max="30" value="5"></label></div><label style="margin-top:15px">Video format<select id="aspect"><option value="9:16">9:16 — Shorts / TikTok / Reels</option><option value="1:1">1:1 — Square</option><option value="16:9">16:9 — Landscape</option></select></label></section>
+<section class="card"><h2>3. Captions & emojis</h2><div class="checks"><label><input id="captions" type="checkbox" checked> Auto captions</label><label><input id="emojis" type="checkbox" checked> Add relevant emojis</label></div><p class="muted">Captions are generated from the spoken audio using Whisper AI. Emojis are added based on caption keywords.</p></section>
+<section class="card"><h2>4. Create your clips</h2><p class="muted">AI ranks candidate moments using transcript content, then cuts and formats the selected sections.</p><button id="go">✨ Generate my clips</button><div id="status" role="status"></div><div id="download"></div></section>
+<p class="muted" style="text-align:center">Your videos are processed by this app's server. Set up locally or deploy privately.</p>
+</main><script>
+const $=id=>document.getElementById(id);let selected=null;
+$('video').onchange=()=>{selected=$('video').files[0];if(!selected)return;$('filename').textContent=selected.name;$('preview').src=URL.createObjectURL(selected);$('preview').hidden=false;$('meta').textContent=(selected.size/1048576).toFixed(1)+' MB'};
+$('go').onclick=async()=>{if(!selected){$('status').textContent='Please choose a video first.';return}
+const count=Number($('count').value);if(!Number.isInteger(count)||count<1||count>30){$('status').textContent='Choose between 1 and 30 clips.';return}
+const data=new FormData();data.append('video',selected);data.append('clip_count',count);data.append('clip_duration',$('length').value);data.append('aspect',$('aspect').value);data.append('captions',$('captions').checked);data.append('emojis',$('emojis').checked);
+$('go').disabled=true;$('go').textContent='⏳ Processing video…';$('download').innerHTML='';$('status').textContent='Uploading and analyzing audio. This can take a while for long videos.';
+try{const res=await fetch('/api/process',{method:'POST',body:data});const result=await res.json();if(!res.ok)throw Error(result.detail||'Processing failed');$('status').textContent=`✓ ${result.message} ${result.clips} clips created from a ${result.duration}s video.`;const a=document.createElement('a');a.className='download';a.href=result.download_url;a.textContent='⬇ Download all clips (ZIP)';$('download').append(a)}
+catch(e){$('status').textContent='Error: '+e.message}
+finally{$('go').disabled=false;$('go').textContent='✨ Generate my clips'}};
+</script></body></html>
