@@ -83,7 +83,7 @@ async function getFFmpeg(){
     const engine=new FFmpeg();
     engine.on('progress',({progress})=>{bar.style.width=`${Math.max(0,Math.min(100,progress*100))}%`;});
     const base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
-    await engine.load({coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,'text/javascript'),wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,'application/wasm')});
+    await engine.load({classWorkerURL:new URL('./worker.js',window.location.href).href,coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,'text/javascript'),wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,'application/wasm')});
     ffmpeg=engine;return engine;
   })();
   try{return await loadingPromise;}catch(e){loadingPromise=null;throw e;}
